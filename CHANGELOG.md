@@ -11,4 +11,4 @@ Version numbers follow [Semantic Versioning](https://semver.org). The newest ver
 - Click a block to open a folder. Backspace, Esc or the mouse back button go up.
 - Side list with the biggest items in the current folder.
 - Right click to show an item in Finder or Explorer, or to copy its path.
-- Builds for Windows, macOS (Apple chip and Intel) and Linux.
+- Builds for Windows (x64), Linux (x64) and macOS (Apple chip).

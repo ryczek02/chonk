@@ -27,8 +27,7 @@ The map updates while the scan runs. You can click around before it ends.
 | System | File |
 | --- | --- |
 | Windows 10 / 11 (x64) | [chonk-windows-x64.exe](https://github.com/ryczek02/chonk/releases/latest/download/chonk-windows-x64.exe) |
-| macOS, Apple chip | [chonk-macos-arm64.zip](https://github.com/ryczek02/chonk/releases/latest/download/chonk-macos-arm64.zip) |
-| macOS, Intel chip | [chonk-macos-intel.zip](https://github.com/ryczek02/chonk/releases/latest/download/chonk-macos-intel.zip) |
+| macOS 11+, Apple chip (M1 or newer) | [chonk-macos-arm64.zip](https://github.com/ryczek02/chonk/releases/latest/download/chonk-macos-arm64.zip) |
 | Linux (x64) | [chonk-linux-x64.tar.gz](https://github.com/ryczek02/chonk/releases/latest/download/chonk-linux-x64.tar.gz) |
 
 Each one is a single file with nothing to install.
@@ -131,7 +130,7 @@ The version is in the window title and in the top right corner of the app. `chon
 
 Version numbers follow [Semantic Versioning](https://semver.org). Changes for each version are in [CHANGELOG.md](CHANGELOG.md).
 
-GitHub Actions builds all four files on every push to `main`. You can download them from the run page, under "Artifacts".
+GitHub Actions builds all three files on every push to `main`. You can download them from the run page, under "Artifacts".
 
 To publish a new version, write your changes under `## Unreleased` in `CHANGELOG.md`, commit, then run:
 

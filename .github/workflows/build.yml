@@ -39,19 +39,12 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             name: chonk-windows-x64
-            test: true
           - os: macos-latest
             target: aarch64-apple-darwin
             name: chonk-macos-arm64
-            test: true
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            name: chonk-macos-intel
-            test: false
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             name: chonk-linux-x64
-            test: true
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -61,13 +54,12 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
         with:
-          key: ${{ matrix.target }}
+          key: ${{ matrix.name }}
 
       - name: Clippy
         run: cargo clippy --locked --target ${{ matrix.target }} -- -D warnings
 
       - name: Test
-        if: matrix.test
         run: cargo test --locked --target ${{ matrix.target }}
 
       - name: Build
@@ -80,13 +72,19 @@ jobs:
           BIN=target/${{ matrix.target }}/release/chonk
           mkdir dist
           case "${{ matrix.os }}" in
-            windows-*) cp "$BIN.exe" "dist/${{ matrix.name }}.exe" ;;
-            macos-*)   scripts/macos-app.sh "$BIN" "$VERSION" "dist/${{ matrix.name }}.zip" ;;
-            *)         tar -czf "dist/${{ matrix.name }}.tar.gz" -C "$(dirname "$BIN")" chonk ;;
+            windows-*)
+              cp "$BIN.exe" "dist/${{ matrix.name }}.exe"
+              ;;
+            macos-*)
+              scripts/macos-app.sh "$BIN" "$VERSION" "dist/${{ matrix.name }}.zip"
+              ;;
+            *)
+              tar -czf "dist/${{ matrix.name }}.tar.gz" -C "$(dirname "$BIN")" chonk
+              ;;
           esac
           ls -la dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: ${{ matrix.name }}
           path: dist/*
@@ -103,7 +101,7 @@ jobs:
           VERSION=${GITHUB_REF_NAME#v}
           awk -v v="$VERSION" '/^## /{if(f)exit} index($0, "## " v " ")==1{f=1;next} f' CHANGELOG.md > notes.md
           cat notes.md
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v6
         with:
           path: dist
           merge-multiple: true
