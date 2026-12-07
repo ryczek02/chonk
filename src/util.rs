@@ -47,6 +47,23 @@ pub fn reveal(path: &Path) {
     let _ = r;
 }
 
+/// True if some unreadable folders are inside the home folder. On macOS that
+/// usually means chonk has no Full Disk Access.
+pub fn needs_full_disk_access(unreadable: &[PathBuf]) -> bool {
+    match std::env::var_os("HOME") {
+        Some(home) => unreadable.iter().any(|p| p.starts_with(&home)),
+        None => false,
+    }
+}
+
+/// Open System Settings at Privacy & Security > Full Disk Access.
+pub fn open_full_disk_access() {
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open")
+        .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
+        .spawn();
+}
+
 pub struct Disk {
     pub name: String,
     pub mount: PathBuf,
