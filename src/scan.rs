@@ -184,10 +184,10 @@ fn skip_dir(sh: &Shared, p: &Path, e: &fs::DirEntry) -> bool {
     #[cfg(target_os = "linux")]
     {
         use std::os::unix::fs::MetadataExt;
-        if let Ok(m) = e.metadata() {
-            if m.dev() != sh.root_dev {
-                return true;
-            }
+        if let Ok(m) = e.metadata()
+            && m.dev() != sh.root_dev
+        {
+            return true;
         }
     }
     // macOS: "/" reaches the data volume and other disks through these.

@@ -125,16 +125,21 @@ cargo build --release
 
 Linux needs no extra packages to build. To run, it needs X11 or Wayland and OpenGL, which every desktop has.
 
-## Releases
+## Versions
 
-GitHub Actions builds all four files on every push to `main`. You can find them under the run's artifacts. To publish a release, push a tag:
+The version is in the window title and in the top right corner of the app. `chonk --version` prints it too. On Windows you can also see it in the file properties of `chonk.exe`.
+
+Version numbers follow [Semantic Versioning](https://semver.org). Changes for each version are in [CHANGELOG.md](CHANGELOG.md).
+
+GitHub Actions builds all four files on every push to `main`. You can download them from the run page, under "Artifacts".
+
+To publish a new version, write your changes under `## Unreleased` in `CHANGELOG.md`, commit, then run:
 
 ```sh
-git tag v0.2.0
-git push origin v0.2.0
+scripts/release.sh 0.2.0
 ```
 
-The workflow builds the files again and attaches them to a new GitHub release.
+The script sets the version in `Cargo.toml`, moves the notes under the new version number, commits, tags `v0.2.0` and pushes. The workflow then checks that the tag matches `Cargo.toml`, builds the files and creates the GitHub release with the notes from the changelog.
 
 ## License
 

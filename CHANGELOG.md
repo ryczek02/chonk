@@ -1,0 +1,14 @@
+# Changelog
+
+Version numbers follow [Semantic Versioning](https://semver.org). The newest version is at the top.
+
+## Unreleased
+
+## 0.1.0 - 2026-12-07
+
+- First release.
+- Live treemap of any disk or folder. The map updates while the scan runs.
+- Click a block to open a folder. Backspace, Esc or the mouse back button go up.
+- Side list with the biggest items in the current folder.
+- Right click to show an item in Finder or Explorer, or to copy its path.
+- Builds for Windows, macOS (Apple chip and Intel) and Linux.

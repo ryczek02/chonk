@@ -178,6 +178,8 @@ impl App {
             }
 
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.label(RichText::new(format!("v{}", crate::VERSION)).weak());
+                ui.add_space(6.0);
                 ui.add(egui::Slider::new(&mut self.min_px, 2.0..=30.0).show_value(false).logarithmic(true))
                     .on_hover_text("How small a block can get before it is grouped");
                 ui.label("Detail");
