@@ -4,6 +4,9 @@ Version numbers follow [Semantic Versioning](https://semver.org). The newest ver
 
 ## Unreleased
 
+- First version with downloads. The 0.1.0 tag has none because its macOS build did not run.
+- No changes to the app since 0.1.0.
+
 ## 0.1.0 - 2026-12-07
 
 - First release.
