@@ -9,6 +9,7 @@ Version numbers follow [Semantic Versioning](https://semver.org). The newest ver
 - Click "folders could not be read" in the status bar to see which folders are missing. On macOS chonk points to the Full Disk Access setting when the missing folders are in your home folder.
 - While a scan runs, the status bar shows how many folders were read and which folder was read last.
 - Drop a folder on the window to scan it.
+- Back and forward through the folders you opened: `<` and `>` buttons, mouse back and forward buttons, Cmd+[ and Cmd+] on macOS, Alt+Left and Alt+Right on Windows and Linux. The mouse back button used to go up one folder.
 
 ## 0.1.1 - 2026-12-07
 

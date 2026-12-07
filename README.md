@@ -51,7 +51,8 @@ tar -xzf chonk-linux-x64.tar.gz
 
 1. Pick a disk from the start screen, type a folder path and press Enter, or drop a folder on the window.
 2. Click a block to open that folder. Its contents fill the whole map.
-3. Go back up with Backspace, Esc, the mouse back button, the Up button, or a name in the path bar.
+3. Go up with Backspace, Esc, the Up button, or a name in the path bar.
+4. The `<` and `>` buttons go back and forward through the folders you opened. The mouse back and forward buttons do the same, and so do Cmd+[ and Cmd+] on macOS or Alt+Left and Alt+Right on Windows and Linux.
 
 | Action | Result |
 | --- | --- |
