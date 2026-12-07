@@ -12,6 +12,22 @@ use std::time::{Duration, Instant};
 const ACCENT: Color32 = Color32::from_rgb(235, 176, 66);
 const BG: Color32 = Color32::from_rgb(22, 24, 28);
 
+const BACK_HINT: &str = if cfg!(target_os = "macos") {
+    "Back (Cmd+[)"
+} else {
+    "Back (Alt+Left)"
+};
+const FORWARD_HINT: &str = if cfg!(target_os = "macos") {
+    "Forward (Cmd+])"
+} else {
+    "Forward (Alt+Right)"
+};
+
+enum Nav {
+    Back,
+    Forward,
+}
+
 pub struct App {
     disks: Vec<Disk>,
     path_input: String,
@@ -35,6 +51,10 @@ pub struct App {
     list_hover: u32,
     menu_target: u32,
     show_unreadable: bool,
+
+    /// Folders shown before, for Back and Forward.
+    back: Vec<u32>,
+    forward: Vec<u32>,
 }
 
 impl App {
@@ -65,6 +85,8 @@ impl App {
             list_hover: NONE,
             menu_target: NONE,
             show_unreadable: false,
+            back: Vec::new(),
+            forward: Vec::new(),
         };
         if let Some(p) = start {
             app.start_scan(p);
@@ -84,6 +106,8 @@ impl App {
         self.started = Instant::now();
         self.elapsed = Duration::ZERO;
         self.view = 0;
+        self.back.clear();
+        self.forward.clear();
         self.show_unreadable = false;
         self.tiles.clear();
         self.list.clear();
@@ -152,12 +176,32 @@ impl App {
         }
     }
 
+    /// Show folder `v` in the map and remember the old one for Back.
+    fn open(&mut self, v: u32) {
+        if v != NONE && v != self.view {
+            self.back.push(self.view);
+            self.forward.clear();
+            self.view = v;
+        }
+    }
+
     fn go_up(&mut self) {
         if let Some(t) = &self.tree {
-            let p = t.nodes[self.view as usize].parent;
-            if p != NONE {
-                self.view = p;
-            }
+            self.open(t.nodes[self.view as usize].parent);
+        }
+    }
+
+    fn go_back(&mut self) {
+        if let Some(v) = self.back.pop() {
+            self.forward.push(self.view);
+            self.view = v;
+        }
+    }
+
+    fn go_forward(&mut self) {
+        if let Some(v) = self.forward.pop() {
+            self.back.push(self.view);
+            self.view = v;
         }
     }
 
@@ -220,8 +264,18 @@ impl App {
 
         if let Some(tree) = &self.tree {
             let mut new_view = None;
+            let mut nav = None;
             ui.horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
+                let back = ui.add_enabled(!self.back.is_empty(), egui::Button::new("<"));
+                if back.on_hover_text(BACK_HINT).clicked() {
+                    nav = Some(Nav::Back);
+                }
+                let fwd = ui.add_enabled(!self.forward.is_empty(), egui::Button::new(">"));
+                if fwd.on_hover_text(FORWARD_HINT).clicked() {
+                    nav = Some(Nav::Forward);
+                }
+                ui.add_space(4.0);
                 let up = ui.add_enabled(self.view != 0, egui::Button::new("Up"));
                 if up.clicked() {
                     new_view = Some(tree.nodes[self.view as usize].parent);
@@ -248,8 +302,13 @@ impl App {
                     }
                 }
             });
-            if let Some(v) = new_view.filter(|&v| v != NONE) {
-                self.view = v;
+            match nav {
+                Some(Nav::Back) => self.go_back(),
+                Some(Nav::Forward) => self.go_forward(),
+                None => {}
+            }
+            if let Some(v) = new_view {
+                self.open(v);
             }
         }
         ui.add_space(4.0);
@@ -458,7 +517,7 @@ impl App {
             });
         self.list_hover = hover;
         if let Some(v) = open {
-            self.view = v;
+            self.open(v);
         }
     }
 
@@ -524,7 +583,7 @@ impl App {
             }
         });
         if let Some(v) = open {
-            self.view = v;
+            self.open(v);
         }
     }
 }
@@ -607,11 +666,25 @@ impl eframe::App for App {
         self.pump(&ctx);
         self.handle_drop(&ctx);
 
-        if self.tree.is_some() && !ctx.egui_wants_keyboard_input() {
-            let back = ctx
-                .input(|i| i.key_pressed(Key::Backspace) || i.key_pressed(Key::Escape) || i.pointer.button_clicked(PointerButton::Extra1));
-            if back {
+        if self.tree.is_some() {
+            let keys = !ctx.egui_wants_keyboard_input();
+            let (up, back, forward) = ctx.input(|i| {
+                let m = i.modifiers;
+                let up = keys && (i.key_pressed(Key::Backspace) || i.key_pressed(Key::Escape));
+                let back = i.pointer.button_clicked(PointerButton::Extra1)
+                    || keys && ((m.alt && i.key_pressed(Key::ArrowLeft)) || (m.command && i.key_pressed(Key::OpenBracket)));
+                let forward = i.pointer.button_clicked(PointerButton::Extra2)
+                    || keys && ((m.alt && i.key_pressed(Key::ArrowRight)) || (m.command && i.key_pressed(Key::CloseBracket)));
+                (up, back, forward)
+            });
+            if up {
                 self.go_up();
+            }
+            if back {
+                self.go_back();
+            }
+            if forward {
+                self.go_forward();
             }
         }
 
