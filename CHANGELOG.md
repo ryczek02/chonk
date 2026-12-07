@@ -8,6 +8,7 @@ Version numbers follow [Semantic Versioning](https://semver.org). The newest ver
 - `scripts/install-macos.sh` builds `chonk.app` and installs it in Applications.
 - Click "folders could not be read" in the status bar to see which folders are missing. On macOS chonk points to the Full Disk Access setting when the missing folders are in your home folder.
 - While a scan runs, the status bar shows how many folders were read and which folder was read last.
+- Drop a folder on the window to scan it.
 
 ## 0.1.1 - 2026-12-07
 
