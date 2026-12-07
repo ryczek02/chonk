@@ -124,6 +124,14 @@ cargo build --release
 
 Linux needs no extra packages to build. To run, it needs X11 or Wayland and OpenGL, which every desktop has.
 
+On macOS, this builds `chonk.app` and puts it in Applications:
+
+```sh
+scripts/install-macos.sh
+```
+
+The app icon is `assets/chonk.icon`, made with Icon Composer. Xcode 26 or newer turns it into a Liquid Glass icon with light, dark, clear and tinted looks. Older macOS versions get a plain `chonk.icns`. Without Xcode 26 the script uses `assets/icon.png` instead.
+
 ## Versions
 
 The version is in the window title and in the top right corner of the app. `chonk --version` prints it too. On Windows you can also see it in the file properties of `chonk.exe`.
