@@ -1,0 +1,24 @@
+[package]
+name = "chonk"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "See what eats your disk. A fast treemap disk scanner."
+license = "MIT"
+repository = "https://github.com/ryczek02/chonk"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "clipboard", "x11", "wayland"] }
+sysinfo = { version = "0.40", default-features = false, features = ["disk"] }
+
+# Load Wayland libs at runtime, so the build needs no system packages.
+[target.'cfg(target_os = "linux")'.dependencies]
+winit = { version = "0.30", default-features = false, features = ["wayland-dlopen", "wayland-csd-adwaita"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false
