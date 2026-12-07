@@ -234,8 +234,9 @@ impl App {
                     ui.spinner();
                     let secs = self.started.elapsed().as_secs_f32();
                     ui.label(format!(
-                        "Scanning   {} files   {}   {:.1} s   {} files/s",
+                        "Scanning   {} files   {} folders   {}   {:.1} s   {} files/s",
                         fmt_count(root.files as u64),
+                        fmt_count(tree.dirs),
                         fmt_size(root.size),
                         secs,
                         fmt_count((root.files as f32 / secs.max(0.001)) as u64)
@@ -260,12 +261,18 @@ impl App {
                         self.show_unreadable = !self.show_unreadable;
                     }
                 }
+                if self.scan.is_some() {
+                    let at = tree.path(tree.last_dir);
+                    ui.add(egui::Label::new(RichText::new(at.to_string_lossy()).weak()).truncate());
+                }
             } else if let Some(e) = &self.error {
                 ui.colored_label(Color32::LIGHT_RED, e);
             }
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.label(RichText::new("Click: open folder   Right click: menu   Backspace: up").weak());
-            });
+            if self.scan.is_none() {
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.label(RichText::new("Click: open folder   Right click: menu   Backspace: up").weak());
+                });
+            }
         });
     }
 

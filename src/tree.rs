@@ -38,6 +38,8 @@ pub struct Tree {
     pub dirs: u64,
     /// Folders that could not be read.
     pub unreadable: Vec<PathBuf>,
+    /// The folder of the newest batch, shown while the scan runs.
+    pub last_dir: u32,
 }
 
 impl Tree {
@@ -51,6 +53,7 @@ impl Tree {
             version: 0,
             dirs: 0,
             unreadable: Vec::new(),
+            last_dir: 0,
         }
     }
 
@@ -85,6 +88,7 @@ impl Tree {
                 d.first = first_id;
                 d.count = (end - first_id as usize) as u32;
                 self.dirs += 1;
+                self.last_dir = dir;
 
                 let mut cur = dir;
                 while cur != NONE {
