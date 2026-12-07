@@ -49,7 +49,7 @@ tar -xzf chonk-linux-x64.tar.gz
 
 ## Usage
 
-1. Pick a disk from the start screen, or type a folder path and press Enter.
+1. Pick a disk from the start screen, type a folder path and press Enter, or drop a folder on the window.
 2. Click a block to open that folder. Its contents fill the whole map.
 3. Go back up with Backspace, Esc, the mouse back button, the Up button, or a name in the path bar.
 

@@ -123,6 +123,35 @@ impl App {
         }
     }
 
+    /// A folder dropped on the window starts a scan of it. A dropped file
+    /// starts a scan of the folder it is in.
+    fn handle_drop(&mut self, ctx: &egui::Context) {
+        let (dropped, hovering) = ctx.input(|i| {
+            let first = i.raw.dropped_files.first().map(|f| f.path().to_path_buf());
+            (first, !i.raw.hovered_files.is_empty())
+        });
+        if hovering {
+            let rect = ctx.content_rect();
+            let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::unique("drop")));
+            p.rect_filled(rect, 0.0, Color32::from_black_alpha(170));
+            p.text(
+                rect.center(),
+                Align2::CENTER_CENTER,
+                "Drop a folder to scan it",
+                FontId::proportional(24.0),
+                ACCENT,
+            );
+        }
+        if let Some(path) = dropped {
+            let dir = if path.is_dir() {
+                path
+            } else {
+                path.parent().map(PathBuf::from).unwrap_or(path)
+            };
+            self.start_scan(dir);
+        }
+    }
+
     fn go_up(&mut self) {
         if let Some(t) = &self.tree {
             let p = t.nodes[self.view as usize].parent;
@@ -576,6 +605,7 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.pump(&ctx);
+        self.handle_drop(&ctx);
 
         if self.tree.is_some() && !ctx.egui_wants_keyboard_input() {
             let back = ctx
