@@ -36,7 +36,8 @@ pub struct Tree {
     /// Bumped on every change, so the view knows when to lay out again.
     pub version: u64,
     pub dirs: u64,
-    pub errors: u64,
+    /// Folders that could not be read.
+    pub unreadable: Vec<PathBuf>,
 }
 
 impl Tree {
@@ -49,7 +50,7 @@ impl Tree {
             root_path,
             version: 0,
             dirs: 0,
-            errors: 0,
+            unreadable: Vec::new(),
         }
     }
 
@@ -94,7 +95,7 @@ impl Tree {
                 }
                 self.version += 1;
             }
-            Msg::Error => self.errors += 1,
+            Msg::Error(p) => self.unreadable.push(p),
             Msg::Done => {}
         }
     }
@@ -166,5 +167,27 @@ mod tests {
         let two = tree.nodes.iter().position(|n| &*n.name == "two.bin").unwrap() as u32;
         assert_eq!(tree.path(two), root.join("a/b/two.bin"));
         fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn unreadable_folder_is_listed() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = std::env::temp_dir().join(format!("chonk-test-locked-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("locked")).unwrap();
+        fs::set_permissions(root.join("locked"), fs::Permissions::from_mode(0o000)).unwrap();
+
+        let h = scan::start(root.clone());
+        let mut tree = Tree::new(root.clone());
+        loop {
+            match h.rx.recv().unwrap() {
+                Msg::Done => break,
+                m => tree.apply(m),
+            }
+        }
+        fs::set_permissions(root.join("locked"), fs::Permissions::from_mode(0o755)).unwrap();
+        fs::remove_dir_all(&root).unwrap();
+        assert_eq!(tree.unreadable, vec![root.join("locked")]);
     }
 }

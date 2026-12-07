@@ -60,6 +60,7 @@ tar -xzf chonk-linux-x64.tar.gz
 | Right click | Show in Finder / Explorer, copy path |
 | Detail slider | Make small blocks visible, or group more of them |
 | Side list | Biggest items in the current folder. Hover one to find it on the map |
+| "folders could not be read" in the status bar | List of folders chonk could not open |
 
 You can also start a scan from the command line:
 

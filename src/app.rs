@@ -34,6 +34,7 @@ pub struct App {
     /// Item under the mouse in the side list, outlined in the map.
     list_hover: u32,
     menu_target: u32,
+    show_unreadable: bool,
 }
 
 impl App {
@@ -63,6 +64,7 @@ impl App {
             list: Vec::new(),
             list_hover: NONE,
             menu_target: NONE,
+            show_unreadable: false,
         };
         if let Some(p) = start {
             app.start_scan(p);
@@ -82,6 +84,7 @@ impl App {
         self.started = Instant::now();
         self.elapsed = Duration::ZERO;
         self.view = 0;
+        self.show_unreadable = false;
         self.tiles.clear();
         self.list.clear();
         self.layout_key = None;
@@ -246,8 +249,16 @@ impl App {
                         fmt_size(root.size)
                     ));
                 }
-                if tree.errors > 0 {
-                    ui.label(RichText::new(format!("{} folders could not be read", fmt_count(tree.errors))).weak());
+                let bad = tree.unreadable.len();
+                if bad > 0 {
+                    let txt = if bad == 1 {
+                        "1 folder could not be read".to_string()
+                    } else {
+                        format!("{} folders could not be read", fmt_count(bad as u64))
+                    };
+                    if ui.link(txt).on_hover_text("Show the list").clicked() {
+                        self.show_unreadable = !self.show_unreadable;
+                    }
                 }
             } else if let Some(e) = &self.error {
                 ui.colored_label(Color32::LIGHT_RED, e);
@@ -256,6 +267,47 @@ impl App {
                 ui.label(RichText::new("Click: open folder   Right click: menu   Backspace: up").weak());
             });
         });
+    }
+
+    fn unreadable_window(&mut self, ctx: &egui::Context) {
+        let Some(tree) = &self.tree else { return };
+        if tree.unreadable.is_empty() {
+            return;
+        }
+        let mut open = self.show_unreadable;
+        egui::Window::new("Folders that could not be read")
+            .open(&mut open)
+            .default_size([520.0, 360.0])
+            .show(ctx, |ui| {
+                ui.label("These folders are missing from the map, so the sizes above them are too small.");
+                if cfg!(target_os = "macos") && util::needs_full_disk_access(&tree.unreadable) {
+                    ui.add_space(4.0);
+                    ui.label(
+                        "macOS hides some folders in your home folder from apps without Full Disk Access. \
+                         Add chonk in System Settings > Privacy & Security > Full Disk Access, then rescan.",
+                    );
+                    if ui.button("Open Full Disk Access settings").clicked() {
+                        util::open_full_disk_access();
+                    }
+                }
+                ui.add_space(6.0);
+                let row_h = 20.0;
+                egui::ScrollArea::vertical()
+                    .auto_shrink(false)
+                    .show_rows(ui, row_h, tree.unreadable.len(), |ui, range| {
+                        for p in &tree.unreadable[range] {
+                            let txt = p.to_string_lossy();
+                            let resp = ui.add(egui::Label::new(RichText::new(&*txt).monospace().size(12.0)).sense(Sense::click()));
+                            resp.context_menu(|ui| {
+                                if ui.button("Copy path").clicked() {
+                                    ui.ctx().copy_text(txt.to_string());
+                                    ui.close();
+                                }
+                            });
+                        }
+                    });
+            });
+        self.show_unreadable = open;
     }
 
     fn home(&mut self, ui: &mut egui::Ui) {
@@ -527,6 +579,7 @@ impl eframe::App for App {
         }
 
         egui::Panel::top("top").show(ui, |ui| self.top_bar(ui));
+        self.unreadable_window(&ctx);
         egui::Panel::bottom("status").show(ui, |ui| {
             ui.add_space(3.0);
             self.status_bar(ui);

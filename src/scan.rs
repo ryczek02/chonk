@@ -24,7 +24,7 @@ pub enum Msg {
         entries: Vec<Entry>,
     },
     /// A folder could not be read (no permission, gone, ...).
-    Error,
+    Error(PathBuf),
     Done,
 }
 
@@ -136,7 +136,7 @@ fn finish(sh: &Shared, jobs: Vec<Job>) {
 
 fn read_folder(sh: &Shared, id: u32, path: &Path) -> Vec<Job> {
     let Ok(rd) = fs::read_dir(path) else {
-        let _ = sh.tx.send(Msg::Error);
+        let _ = sh.tx.send(Msg::Error(path.to_path_buf()));
         return Vec::new();
     };
 
