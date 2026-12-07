@@ -130,7 +130,7 @@ The version is in the window title and in the top right corner of the app. `chon
 
 Version numbers follow [Semantic Versioning](https://semver.org). Changes for each version are in [CHANGELOG.md](CHANGELOG.md).
 
-GitHub Actions builds all three files on every push to `main`. You can download them from the run page, under "Artifacts".
+GitHub Actions builds all three files on every push to `master`. You can download them from the run page, under "Artifacts".
 
 To publish a new version, write your changes under `## Unreleased` in `CHANGELOG.md`, commit, then run:
 
