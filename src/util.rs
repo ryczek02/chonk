@@ -89,6 +89,15 @@ pub fn list_disks() -> Vec<Disk> {
     out
 }
 
+/// True when this program runs from a macOS app bundle (`chonk.app/Contents/MacOS/chonk`).
+pub fn in_macos_bundle() -> bool {
+    cfg!(target_os = "macos")
+        && std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(|d| d.ends_with("Contents/MacOS")))
+            .unwrap_or(false)
+}
+
 /// A tiny treemap made of four blocks, drawn in code so no image file is needed.
 pub fn icon() -> eframe::egui::IconData {
     const S: usize = 64;

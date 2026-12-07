@@ -4,6 +4,9 @@ Version numbers follow [Semantic Versioning](https://semver.org). The newest ver
 
 ## Unreleased
 
+- New macOS icon for Liquid Glass (macOS 26 and newer), with light, dark, clear and tinted looks.
+- `scripts/install-macos.sh` builds `chonk.app` and installs it in Applications.
+
 ## 0.1.1 - 2026-12-07
 
 - First version with downloads. The 0.1.0 tag has none because its macOS build did not run.

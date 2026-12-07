@@ -71,6 +71,14 @@ jobs:
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }}
 
+      - name: Use the newest Xcode (it compiles the Liquid Glass icon)
+        if: runner.os == 'macOS'
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcrun actool --version
+
       - name: Package
         shell: bash
         run: |
